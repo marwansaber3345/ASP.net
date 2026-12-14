@@ -18,5 +18,21 @@ namespace FirstASP.Controllers
             IEnumerable<ClsCustomer> customers = _db.Customers.ToList();   
             return View(customers);
         }
+        public IActionResult Create()
+        {
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Create(ClsCustomer customer)
+        {
+            if(ModelState.IsValid)
+            {_db.Customers.Add(customer);
+            _db.SaveChanges();
+                return RedirectToAction("Index");
+            }
+                return View(customer);
+            
+        }
     }
 }

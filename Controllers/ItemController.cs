@@ -18,5 +18,29 @@ namespace FirstASP.Controllers
             IEnumerable<item> items = _db.items.ToList();
             return View(items);
         }
+
+        public IActionResult Create()
+        {
+            return View();
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Create(item item)
+        {
+            if(_db.items.Where(i=>i.Name == item.Name).Count() > 1)
+            {
+                ModelState.AddModelError("Item name", "this item is exists");
+            }
+
+
+          if(ModelState.IsValid)
+            {  _db.items.Add(item);
+             _db.SaveChanges();
+                return RedirectToAction("Index");
+            }
+
+            return View(item);
+        }
+
     }
 }

@@ -7,9 +7,7 @@
 
 <!-- استدعاء خط Poppins من Google Fonts -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
-<li class="nav-item">
-    <a class="nav-link text-dark" asp-area="" asp-controller="Item" asp-action="Index">Items</a>
-</li>
+
 <style>
     .customers-page {
         font-family: 'Poppins', sans-serif;
@@ -189,7 +187,11 @@
         </div>
         <div class="customers-count-badge">
             Total: @Model.Count() Customers
+     
         </div>
+            <a asp-controller="Customer" asp-action="Create" class="btn-add-item">
+                <i class="bi bi-plus-lg"></i> Add New Customer
+            </a>
     </div>
 
     <!-- كارت الجدول -->
