@@ -1,0 +1,234 @@
+﻿@model IEnumerable<ClsCustomer>;
+@*
+    For more information on enabling MVC for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+*@
+@{
+}
+
+<!-- استدعاء خط Poppins من Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<li class="nav-item">
+    <a class="nav-link text-dark" asp-area="" asp-controller="Item" asp-action="Index">Items</a>
+</li>
+<style>
+    .customers-page {
+        font-family: 'Poppins', sans-serif;
+        color: #1e1b4b;
+    }
+
+    /* هيدر بلون Indigo متدرج مختلف عن صفحة الـ Items */
+    .customers-header {
+        background: linear-gradient(135deg, #312e81 0%, #4f46e5 100%);
+        color: #ffffff;
+        padding: 2rem;
+        border-radius: 16px;
+        margin-bottom: 2rem;
+        box-shadow: 0 10px 25px -5px rgba(79, 70, 229, 0.25);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .customers-header h1 {
+        font-weight: 700;
+        font-size: 1.8rem;
+        margin: 0;
+        letter-spacing: -0.5px;
+    }
+
+    .customers-header p {
+        color: #c7d2fe;
+        margin: 0.3rem 0 0 0;
+        font-size: 0.9rem;
+    }
+
+    .customers-count-badge {
+        background: rgba(255, 255, 255, 0.16);
+        color: #ffffff;
+        padding: 0.5rem 1.1rem;
+        border-radius: 50px;
+        font-weight: 500;
+        font-size: 0.85rem;
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .table-card {
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 4px 20px rgba(49, 46, 129, 0.06);
+        border: 1px solid #e0e7ff;
+        overflow: hidden;
+        animation: fadeUp 0.5s ease-out;
+    }
+
+    .custom-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 0;
+    }
+
+    .custom-table thead {
+        background-color: #f5f3ff;
+        border-bottom: 2px solid #e0e7ff;
+    }
+
+    .custom-table th {
+        padding: 1rem 1.5rem;
+        text-align: left;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: #4338ca;
+    }
+
+    .custom-table tbody tr {
+        border-bottom: 1px solid #f1f5f9;
+        transition: all 0.2s ease;
+    }
+
+    .custom-table tbody tr:last-child {
+        border-bottom: none;
+    }
+
+    /* حركة ناعمة مع ظل خفيف عند الوقوف بالماوس */
+    .custom-table tbody tr:hover {
+        background-color: #faf9ff;
+        transform: scale(1.003);
+        box-shadow: inset 4px 0 0 #4f46e5;
+    }
+
+    .custom-table td {
+        padding: 1.1rem 1.5rem;
+        vertical-align: middle;
+        font-size: 0.95rem;
+    }
+
+    .id-badge {
+        background-color: #eef2ff;
+        color: #4338ca;
+        font-weight: 600;
+        padding: 0.3rem 0.65rem;
+        border-radius: 8px;
+        font-size: 0.85rem;
+    }
+
+    /* تنسيق الاسم مع دائرة الحرف الأول */
+    .customer-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+
+    .avatar-circle {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #6366f1, #8b5cf6);
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        text-transform: uppercase;
+        flex-shrink: 0;
+    }
+
+    .customer-name {
+        font-weight: 600;
+        color: #1e1b4b;
+    }
+
+    .age-pill {
+        background-color: #fef3c7;
+        color: #b45309;
+        font-weight: 600;
+        padding: 0.3rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    .gmail-link {
+        color: #2563eb;
+        background-color: #eff6ff;
+        padding: 0.35rem 0.8rem;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 0.88rem;
+        font-weight: 500;
+        display: inline-block;
+        transition: all 0.2s ease;
+    }
+
+    .gmail-link:hover {
+        background-color: #2563eb;
+        color: #ffffff;
+    }
+
+    @@keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="container py-4 customers-page">
+    <!-- الهيدر العلوي -->
+    <div class="customers-header">
+        <div>
+            <h1>Customers Directory</h1>
+            <p>View and manage registered customers and their contact details</p>
+        </div>
+        <div class="customers-count-badge">
+            Total: @Model.Count() Customers
+        </div>
+    </div>
+
+    <!-- كارت الجدول -->
+    <div class="table-card">
+        <table class="custom-table">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Customer Name</th>
+                    <th>Age</th>
+                    <th>Gmail</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var customer in Model)
+                {
+                    <tr>
+                        <td>
+                            <span class="id-badge">#@customer.Id</span>
+                        </td>
+                        <td>
+                            <div class="customer-info">
+                                <div class="avatar-circle">
+                                    @(string.IsNullOrEmpty(customer.Name) ? "?" : customer.Name.Substring(0, 1))
+                                </div>
+                                <span class="customer-name">@customer.Name</span>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="age-pill">@customer.age yrs</span>
+                        </td>
+                        <td>
+                            <a href="mailto:@customer.Email" class="gmail-link">
+                                @customer.Email
+                            </a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
