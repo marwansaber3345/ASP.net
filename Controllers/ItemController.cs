@@ -23,7 +23,7 @@ namespace FirstASP.Controllers
 
         public IActionResult Index()
         {
-            IEnumerable<item> items = _db.items.ToList();
+            IEnumerable<item> items = _db.items.Include(i=>i.Category).ToList();
             return View(items);
         }
 
@@ -94,6 +94,8 @@ namespace FirstASP.Controllers
                 return NotFound();
 
             var item = _db.items.FirstOrDefault(i => i.Id == id);
+            LoadCategories(item.Categoryid);
+
             if (item == null)
                 return NotFound();
 

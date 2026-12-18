@@ -356,6 +356,9 @@
                             <span class="date-text">@item.CreatedDate.ToString("dd MMM yyyy")</span>
                         </td>
                         <td>
+                            <span class="Category">@(item.Category?.Name ?? "No Category")</span>
+                        </td>
+                        <td>
                             <div class="action-btns">
                                 <a asp-controller="Item" asp-action="Edit" asp-route-id="@item.Id"
                                    class="btn-action btn-edit" title="Edit Item">
