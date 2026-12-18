@@ -1,6 +1,7 @@
 ﻿using FirstASP.Data;
 using FirstASP.Models;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 
 namespace FirstASP.Controllers
 {
@@ -12,6 +13,7 @@ namespace FirstASP.Controllers
         {
             _db = db;
         }
+     
 
         public IActionResult Index()
         {
@@ -26,13 +28,83 @@ namespace FirstASP.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(ClsCustomer customer)
         {
+            if(_db.Customers.Where(c=> c.Email == customer.Email).Count()>1)
+            {
+                ModelState.AddModelError("Customer Email", "this Email is exist");
+            }
+
+
             if(ModelState.IsValid)
-            {_db.Customers.Add(customer);
-            _db.SaveChanges();
+            {
+
+                _db.Customers.Add(customer);
+                _db.SaveChanges();
+                TempData["SuccessData"] = "Customer Has Been Added Successfully";
                 return RedirectToAction("Index");
             }
                 return View(customer);
             
         }
+
+
+        public IActionResult Edit(int ? id)
+        {
+            if (id == null || id == 0)
+                return NotFound();
+
+            var Customer = _db.Customers.FirstOrDefault(c => c.Id == id);
+            if (Customer == null)
+                return NotFound();
+        
+            
+            return View(Customer);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(ClsCustomer customer)
+        {
+            if (_db.Customers.Where(c => c.Email == customer.Email).Count() > 1)
+            {
+                ModelState.AddModelError("Customer Email", "this Email is exist");
+            }
+
+
+            if (ModelState.IsValid)
+            {
+                _db.Customers.Update(customer);
+                _db.SaveChanges();
+                TempData["SuccessData"] = "Customer Has Been Updated Successfully";
+                return RedirectToAction("Index");
+            }
+            return View(customer);
+
+        }
+
+        public IActionResult Delete(int? id)
+        {
+            if (id == null || id == 0)
+                return NotFound();
+
+            var Customer = _db.Customers.FirstOrDefault(c => c.Id == id);
+            if (Customer == null)
+                return NotFound();
+
+
+            return View(Customer);
+        }
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Delete(ClsCustomer customer)
+        {
+            if (customer == null)
+                return NotFound();
+
+                _db.Customers.Remove(customer);
+                _db.SaveChanges();
+                TempData["SuccessData"] = "Customer Has Been Delted Successfully";
+                return RedirectToAction("Index");
+
+        }
+
     }
 }

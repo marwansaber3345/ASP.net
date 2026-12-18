@@ -22,6 +22,24 @@ namespace FirstASP.Migrations
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
 
+            modelBuilder.Entity("FirstASP.Models.ClsCategory", b =>
+                {
+                    b.Property<int>("id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(60)")
+                        .HasColumnName("Name");
+
+                    b.HasKey("id");
+
+                    b.ToTable("Categories");
+                });
+
             modelBuilder.Entity("FirstASP.Models.ClsCustomer", b =>
                 {
                     b.Property<int>("Id")
@@ -55,6 +73,9 @@ namespace FirstASP.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int?>("Categoryid")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -67,7 +88,23 @@ namespace FirstASP.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Categoryid");
+
                     b.ToTable("items");
+                });
+
+            modelBuilder.Entity("FirstASP.Models.item", b =>
+                {
+                    b.HasOne("FirstASP.Models.ClsCategory", "Category")
+                        .WithMany("items")
+                        .HasForeignKey("Categoryid");
+
+                    b.Navigation("Category");
+                });
+
+            modelBuilder.Entity("FirstASP.Models.ClsCategory", b =>
+                {
+                    b.Navigation("items");
                 });
 #pragma warning restore 612, 618
         }

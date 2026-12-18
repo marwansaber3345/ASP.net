@@ -198,6 +198,15 @@
                 <span asp-validation-for="Price" class="text-danger small d-block mt-1"></span>
             </div>
 
+            <!-- Category Dropdown -->
+            <div class="mb-3">
+                <label asp-for="Categoryid" class="form-label-custom">Category</label>
+                <select asp-for="Categoryid" asp-items="@ViewBag.CategoryList" class="form-select form-control-custom w-100">
+                    <option value="">Select Category</option>
+                </select>
+                <span asp-validation-for="Categoryid" class="text-danger small d-block mt-1"></span>
+            </div>
+
             <!-- Action Buttons -->
             <div class="form-actions">
                 <a asp-controller="Item" asp-action="Index" class="btn-back">

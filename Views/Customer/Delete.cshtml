@@ -1,0 +1,195 @@
+﻿@model ClsCustomer
+
+<style>
+    .create-item-page {
+        font-family: 'Poppins', sans-serif;
+        color: #1e293b;
+        max-width: 680px;
+        margin: 0 auto;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #ffffff;
+        padding: 1.75rem 2rem;
+        border-radius: 16px;
+        margin-bottom: 1.75rem;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .form-header h1 {
+            font-weight: 700;
+            font-size: 1.55rem;
+            margin: 0;
+            letter-spacing: -0.4px;
+        }
+
+        .form-header p {
+            color: #94a3b8;
+            margin: 0.25rem 0 0 0;
+            font-size: 0.88rem;
+        }
+
+    .form-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        animation: fadeUp 0.45s ease-out;
+    }
+
+    .form-label-custom {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #334155;
+        margin-bottom: 0.45rem;
+        display: block;
+    }
+
+    .form-control-custom {
+        border: 1.5px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 0.7rem 0.95rem;
+        font-size: 0.95rem;
+        transition: all 0.2s ease;
+    }
+
+        .form-control-custom:focus {
+            border-color: #10b981;
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+            outline: none;
+        }
+
+    .input-group-text-custom {
+        background-color: #f8fafc;
+        border: 1.5px solid #cbd5e1;
+        border-right: none;
+        border-radius: 10px 0 0 10px;
+        color: #059669;
+        font-weight: 600;
+    }
+
+    .price-input {
+        border-radius: 0 10px 10px 0 !important;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.75rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .btn-save {
+        background-color: #10b981;
+        color: #ffffff;
+        font-weight: 600;
+        padding: 0.65rem 1.5rem;
+        border: none;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        transition: all 0.2s ease;
+    }
+
+        .btn-save:hover {
+            background-color: #059669;
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+    .btn-back {
+        background-color: #f1f5f9;
+        color: #475569;
+        font-weight: 600;
+        padding: 0.65rem 1.25rem;
+        border-radius: 10px;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        transition: all 0.2s ease;
+    }
+
+        .btn-back:hover {
+            background-color: #e2e8f0;
+            color: #1e293b;
+        }
+
+    @@keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(15px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="container py-4 create-item-page">
+    <!-- Header -->
+    <div class="form-header">
+        <div>
+            <h1>Delete Customer</h1>
+            <p>Are u sure to delete this Customer</p>
+        </div>
+        <i class="bi bi-person-plus fs-2 text-success"></i>
+    </div>
+
+    <!-- Form Card -->
+    <div class="form-card">
+        <form method="post" asp-action="Delete">
+            <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
+            <div asp-validation-summary="All"></div>
+            <!-- Customer Name -->
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label-custom">Customer Name</label>
+                <input asp-for="Name" disabled class="form-control form-control-custom" placeholder="e.g., John Doe" required />
+                <span asp-validation-for="Name" class="text-danger small"></span>
+               
+            </div>
+
+            <!-- Customer Email -->
+            <div class="mb-3">
+                <label asp-for="Email" class="form-label-custom">Customer Email</label>
+                <input asp-for="Email" type="email" disabled class="form-control form-control-custom" placeholder="e.g., john.doe@example.com" required />
+                <span asp-validation-for="Email" class="text-danger small"></span>
+            </div>
+
+            <!-- Customer age -->
+            <div class="mb-3">
+                <label asp-for="age" class="form-label-custom">Customer Age</label>
+                <input asp-for="age" type="number"  class="form-control form-control-custom" placeholder="e.g., 30" required />
+                <input asp-for="age" type="number" disabled class="form-control form-control-custom" placeholder="e.g., 30" required />
+                <span asp-validation-for="age" class="text-danger small"></span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="form-actions">
+                <a asp-controller="Customer" asp-action="Index" class="btn-back">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </a>
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-check-lg"></i> Delete Customer
+                </button>
+               
+            </div>
+        </form>
+    </div>
+</div>
+
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

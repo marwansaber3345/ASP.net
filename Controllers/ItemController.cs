@@ -1,17 +1,25 @@
 ﻿using FirstASP.Data;
 using FirstASP.Models;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore.ChangeTracking;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace FirstASP.Controllers
 {
     public class ItemController : Controller
     {
-        public ItemController(Dbcontextapp db)
-                {
-            _db = db;
-                }
         private readonly Dbcontextapp _db;
+
+        public ItemController(Dbcontextapp db)
+        {
+            _db = db;
+        }
+            
+        private void LoadCategories(int? selectedId = null)
+        {
+            var categories = _db.Categories.ToList();
+            ViewBag.CategoryList = new SelectList(categories, "id", "Name", selectedId);
+        }
 
         public IActionResult Index()
         {
@@ -21,26 +29,85 @@ namespace FirstASP.Controllers
 
         public IActionResult Create()
         {
+            LoadCategories();
             return View();
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Create(item item)
         {
-            if(_db.items.Where(i=>i.Name == item.Name).Count() > 1)
+            if (_db.items.Any(i => i.Name == item.Name))
             {
-                ModelState.AddModelError("Item name", "this item is exists");
+                ModelState.AddModelError("Name", "This item already exists");
             }
 
-
-          if(ModelState.IsValid)
-            {  _db.items.Add(item);
-             _db.SaveChanges();
+            if (ModelState.IsValid)
+            {
+                _db.items.Add(item);
+                _db.SaveChanges();
+                TempData["SuccessData"] = "Item Has Been Added Successfully";
                 return RedirectToAction("Index");
             }
+
+            LoadCategories(item.Categoryid);
+            return View(item);
+        }
+
+        public IActionResult Edit(int? id)
+        {
+            if (id == null || id == 0)
+                return NotFound();
+
+            var item = _db.items.FirstOrDefault(i => i.Id == id);
+            if (item == null)
+                return NotFound();
+
+            LoadCategories(item.Categoryid);
+            return View(item);
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Edit(item item)
+        {
+            if (_db.items.Any(i => i.Name == item.Name && i.Id != item.Id))
+            {
+                ModelState.AddModelError("Name", "This item already exists");
+            }
+
+            if (ModelState.IsValid)
+            {
+                _db.items.Update(item);
+                _db.SaveChanges();
+                TempData["SuccessData"] = "Item Has Been Updated Successfully";
+                return RedirectToAction("Index");
+            }
+
+            LoadCategories(item.Categoryid);
+            return View(item);
+        }
+
+        public IActionResult Delete(int? id)
+        {
+            if (id == null || id == 0)
+                return NotFound();
+
+            var item = _db.items.FirstOrDefault(i => i.Id == id);
+            if (item == null)
+                return NotFound();
 
             return View(item);
         }
 
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public IActionResult Delete(item item)
+        {
+            _db.items.Remove(item);
+            _db.SaveChanges();
+            TempData["SuccessData"] = "Item Has Been Deleted Successfully";
+            return RedirectToAction("Index");
+        }
     }
 }

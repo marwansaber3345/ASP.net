@@ -197,6 +197,79 @@
             box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
         }
 
+    /* ===== Items TempData Alert ===== */
+    .item-alert {
+        font-family: 'Poppins', sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.9rem 1.25rem;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+        font-size: 0.92rem;
+        font-weight: 500;
+        border-left: 5px solid;
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+        animation: slideDownFade 0.35s ease-out;
+    }
+
+        .item-alert .alert-content {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .item-alert i {
+            font-size: 1.2rem;
+        }
+
+        .item-alert .btn-close-alert {
+            background: none;
+            border: none;
+            font-size: 1.1rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+            color: inherit;
+        }
+
+            .item-alert .btn-close-alert:hover {
+                opacity: 1;
+            }
+
+    /* Add / Success */
+    .item-alert-add {
+        background-color: #ecfdf5;
+        color: #065f46;
+        border-left-color: #10b981;
+    }
+
+    /* Update / Edit */
+    .item-alert-update {
+        background-color: #fffbeb;
+        color: #92400e;
+        border-left-color: #f59e0b;
+    }
+
+    /* Delete */
+    .item-alert-delete {
+        background-color: #fff1f2;
+        color: #9f1239;
+        border-left-color: #e11d48;
+    }
+
+    @@keyframes slideDownFade {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
     @@keyframes fadeUp {
         from {
             opacity: 0;
@@ -211,6 +284,33 @@
 </style>
 
 <div class="container py-4 items-page">
+
+    <!-- رسالة التنبيه TempData -->
+    @if (TempData["SuccessData"] != null)
+    {
+        var msg = TempData["SuccessData"]!.ToString() ?? "";
+        var isDelete = msg.Contains("delete", StringComparison.OrdinalIgnoreCase);
+        var isUpdate = msg.Contains("update", StringComparison.OrdinalIgnoreCase) || msg.Contains("edit", StringComparison.OrdinalIgnoreCase);
+
+        var alertClass = isDelete ? "item-alert-delete"
+                       : isUpdate ? "item-alert-update"
+                       : "item-alert-add";
+
+        var iconClass = isDelete ? "bi-trash3-fill"
+                      : isUpdate ? "bi-pencil-square"
+                      : "bi-bag-check-fill";
+
+        <div class="item-alert @alertClass" role="alert">
+            <div class="alert-content">
+                <i class="bi @iconClass"></i>
+                <span>@msg</span>
+            </div>
+            <button type="button" class="btn-close-alert" aria-label="Close">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+    }
+
     <!-- الهيدر العلوي -->
     <div class="page-header">
         <div>
@@ -257,11 +357,11 @@
                         </td>
                         <td>
                             <div class="action-btns">
-                                <a asp-controller="Items" asp-action="Edit" asp-route-id="@item.Id"
+                                <a asp-controller="Item" asp-action="Edit" asp-route-id="@item.Id"
                                    class="btn-action btn-edit" title="Edit Item">
                                     <i class="bi bi-pencil-square"></i>
                                 </a>
-                                <a asp-controller="Items" asp-action="Delete" asp-route-id="@item.Id"
+                                <a asp-controller="Item" asp-action="Delete" asp-route-id="@item.Id"
                                    class="btn-action btn-delete" title="Delete Item">
                                     <i class="bi bi-trash3"></i>
                                 </a>
@@ -273,3 +373,9 @@
         </table>
     </div>
 </div>
+
+<script>
+    document.querySelectorAll('.btn-close-alert').forEach(btn => {
+        btn.addEventListener('click', () => btn.closest('.item-alert')?.remove());
+    });
+</script>

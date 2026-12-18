@@ -1,0 +1,225 @@
+﻿@model item
+
+<style>
+    .create-item-page {
+        --accent: #10b981;
+        --accent-hover: #059669;
+        --border: #cbd5e1;
+        --text-main: #1e293b;
+        --text-muted: #64748b;
+        font-family: 'Poppins', sans-serif;
+        color: var(--text-main);
+        max-width: 640px;
+        margin: 0 auto;
+    }
+
+    .form-header {
+        background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+        color: #ffffff;
+        padding: 1.65rem 2rem;
+        border-radius: 16px;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.15);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+        .form-header h1 {
+            font-weight: 700;
+            font-size: 1.5rem;
+            margin: 0;
+            letter-spacing: -0.4px;
+        }
+
+        .form-header p {
+            color: #94a3b8;
+            margin: 0.25rem 0 0;
+            font-size: 0.88rem;
+        }
+
+    .form-card {
+        background: #ffffff;
+        border-radius: 16px;
+        padding: 2rem;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: 1px solid #e2e8f0;
+        animation: fadeUp 0.4s ease-out;
+    }
+
+    /* Hide validation alert box when there are no errors */
+    .validation-summary-valid {
+        display: none;
+    }
+
+    .validation-summary-errors {
+        background-color: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        border-radius: 10px;
+        padding: 0.85rem 1.1rem;
+        margin-bottom: 1.25rem;
+        font-size: 0.88rem;
+    }
+
+        .validation-summary-errors ul {
+            margin: 0;
+            padding-left: 1.2rem;
+        }
+
+    .form-label-custom {
+        font-weight: 600;
+        font-size: 0.9rem;
+        color: #334155;
+        margin-bottom: 0.4rem;
+        display: block;
+    }
+
+    .form-control-custom {
+        border: 1.5px solid var(--border);
+        border-radius: 10px;
+        padding: 0.68rem 0.95rem;
+        font-size: 0.95rem;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+        .form-control-custom:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+            outline: none;
+        }
+
+        /* Highlight invalid fields automatically */
+        .form-control-custom.input-validation-error {
+            border-color: #ef4444;
+        }
+
+            .form-control-custom.input-validation-error:focus {
+                box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.15);
+            }
+
+    .input-group-text-custom {
+        background-color: #f8fafc;
+        border: 1.5px solid var(--border);
+        border-right: none;
+        border-radius: 10px 0 0 10px;
+        color: var(--accent-hover);
+        font-weight: 600;
+    }
+
+    .price-input {
+        border-radius: 0 10px 10px 0 !important;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        margin-top: 1.75rem;
+        padding-top: 1.25rem;
+        border-top: 1px solid #f1f5f9;
+    }
+
+    .btn-save, .btn-back {
+        font-weight: 600;
+        padding: 0.65rem 1.35rem;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        transition: all 0.2s ease;
+        text-decoration: none;
+    }
+
+    .btn-save {
+        background-color: var(--accent);
+        color: #ffffff;
+        border: none;
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.28);
+    }
+
+        .btn-save:hover {
+            background-color: var(--accent-hover);
+            color: #ffffff;
+            transform: translateY(-2px);
+        }
+
+    .btn-back {
+        background-color: #f1f5f9;
+        color: #475569;
+    }
+
+        .btn-back:hover {
+            background-color: #e2e8f0;
+            color: var(--text-main);
+        }
+
+    @@keyframes fadeUp {
+        from {
+            opacity: 0;
+            transform: translateY(12px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+
+<div class="container py-4 create-item-page">
+    <div class="form-header">
+        <div>
+            <h1>Add New Item</h1>
+            <p>Fill in the item details below to add it to inventory</p>
+        </div>
+        <i class="bi bi-box-seam fs-2 text-success"></i>
+    </div>
+
+    <div class="form-card">
+        <form method="post" asp-action="Edit">
+            <!-- Shows only when validation errors exist -->
+            <div asp-validation-summary="All"></div>
+
+            <!-- Item Name -->
+            <div class="mb-3">
+                <label asp-for="Name" class="form-label-custom">Item Name</label>
+                <input asp-for="Name" class="form-control form-control-custom" placeholder="e.g., Wireless Mouse" />
+                <span asp-validation-for="Name" class="text-danger small d-block mt-1"></span>
+            </div>
+
+            <!-- Item Price -->
+            <div class="mb-3">
+                <label asp-for="Price" class="form-label-custom">Item Price</label>
+                <div class="input-group">
+                    <span class="input-group-text input-group-text-custom">$</span>
+                    <input asp-for="Price" type="number" step="0.01" min="0" class="form-control form-control-custom price-input" placeholder="0.00" />
+                </div>
+                <span asp-validation-for="Price" class="text-danger small d-block mt-1"></span>
+            </div>
+
+            <!-- Category Dropdown -->
+            <div class="mb-3">
+                <label asp-for="Categoryid" class="form-label-custom">Category</label>
+                <select asp-for="Categoryid" asp-items="@ViewBag.CategoryList" class="form-select form-control-custom">
+                    <option value="">Select Category</option>
+                </select>
+                <span asp-validation-for="Categoryid" class="text-danger small d-block mt-1"></span>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="form-actions">
+                <a asp-controller="Item" asp-action="Index" class="btn-back">
+                    <i class="bi bi-arrow-left"></i> Back to List
+                </a>
+                <button type="submit" class="btn-save">
+                    <i class="bi bi-check-lg"></i> Save Item
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
