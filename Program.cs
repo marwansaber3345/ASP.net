@@ -1,4 +1,6 @@
 using FirstASP.Data;
+using FirstASP.Repositories;
+using FirstASP.Repositories.Base;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -7,6 +9,10 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<Dbcontextapp>(options => options.UseSqlServer(
     builder.Configuration.GetConnectionString("MyConnectionString")));
+
+builder.Services.AddScoped(typeof(IRepositories<>), typeof(MainRepositorie<>));
+
+
 
 var app = builder.Build();
 

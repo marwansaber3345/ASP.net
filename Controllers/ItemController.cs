@@ -15,17 +15,23 @@ namespace FirstASP.Controllers
             _db = db;
         }
             
-        private void LoadCategories(int? selectedId = null)
+        private  void LoadCategories(int? selectedId = null)
         {
             var categories = _db.Categories.ToList();
             ViewBag.CategoryList = new SelectList(categories, "id", "Name", selectedId);
         }
 
-        public IActionResult Index()
+
+        public async Task<IActionResult> Index(CancellationToken CT)
         {
-            IEnumerable<item> items = _db.items.Include(i=>i.Category).ToList();
+           var items =await _db.items
+                .AsNoTrackingWithIdentityResolution()
+                .Include(i=>i.Category)
+                .ToListAsync(CT);
             return View(items);
         }
+
+
 
         public IActionResult Create()
         {
@@ -94,10 +100,10 @@ namespace FirstASP.Controllers
                 return NotFound();
 
             var item = _db.items.FirstOrDefault(i => i.Id == id);
-            LoadCategories(item.Categoryid);
 
             if (item == null)
                 return NotFound();
+            LoadCategories(item.Categoryid);
 
             return View(item);
         }

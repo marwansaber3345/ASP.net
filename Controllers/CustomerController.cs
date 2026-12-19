@@ -2,6 +2,7 @@
 using FirstASP.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.EntityFrameworkCore;
 
 namespace FirstASP.Controllers
 {
@@ -13,11 +14,14 @@ namespace FirstASP.Controllers
         {
             _db = db;
         }
-     
 
-        public IActionResult Index()
+
+        public async Task<IActionResult> Index(CancellationToken cancellationToken)
         {
-            IEnumerable<ClsCustomer> customers = _db.Customers.ToList();   
+            var customers = await _db.Customers
+                .AsNoTracking()
+                .ToListAsync(cancellationToken);
+
             return View(customers);
         }
         public IActionResult Create()
@@ -63,7 +67,7 @@ namespace FirstASP.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Edit(ClsCustomer customer)
         {
-            if (_db.Customers.Where(c => c.Email == customer.Email).Count() > 1)
+            if (_db.Customers.Where(c => c.Email == customer.Email).Any())
             {
                 ModelState.AddModelError("Customer Email", "this Email is exist");
             }
