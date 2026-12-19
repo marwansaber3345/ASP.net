@@ -1,6 +1,6 @@
 # ASP.NET Core MVC Practice: Items & Customers
 
-A small inventory and customer management app I am building while learning ASP.NET Core MVC. Every lesson I finish goes straight into this project, so the repo grows with the course.
+A small inventory and customer management app for learning ASP.NET Core MVC. The repository is one project, `FirstASP`, that grows as new concepts are added.
 
 ![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
 ![ASP.NET Core](https://img.shields.io/badge/ASP.NET%20Core-MVC-512BD4?logo=dotnet&logoColor=white)
@@ -9,75 +9,64 @@ A small inventory and customer management app I am building while learning ASP.N
 
 ## What this is
 
-Two working modules on top of SQL Server:
+| Part | What's in the app | What's being practiced |
+| --- | --- | --- |
+| Items | List, add, edit, and confirm deletion of items. The list shows price, created date, and the category name (or `No Category`). | Razor forms, model binding and validation, redirecting after a POST, and loading related data with EF Core `Include`. |
+| Customers | List, add, edit, and confirm deletion of customer records with a name, email, and age. | Reusing the MVC form flow with Data Annotations like `[StringLength]` and `[EmailAddress]`. Both modules use `TempData` for success messages after redirects. |
+| Categories | An item can belong to one category, and one category can have many items. The item create and edit forms can pick an existing category or leave it blank. | Adding an optional foreign key with a code-first migration and filling a Razor dropdown from the database. There is no category management page or seed data yet. |
 
-- **Items:** list every item in the inventory and add a new one (name, price, created date).
-- **Customers:** list customers with their age and email, and add a new one.
-
-Both follow the same path: Razor view, controller action, `DbContext`, SQL Server. The tables are created with EF Core code-first migrations, not by hand.
-
-## What I am learning
-
-I am on lesson 26 of the ASP.NET Core course I am following. Everything below is code I wrote and ran in this repo:
-
-- [x] The MVC request pipeline in `Program.cs`: service registration, middleware order, routing
-- [x] Controllers and actions, returning views and redirecting after a POST
-- [x] Razor views, the shared layout, and Tag Helpers for links and forms
-- [x] Model binding and validation with Data Annotations (`[Required]`, `[StringLength]`, `[EmailAddress]`)
-- [x] Anti-forgery tokens on every POST
-- [x] EF Core `DbContext`, `DbSet`s, and dependency injection of the context into controllers
-- [x] Code-first migrations, two so far: `dbitems` and `CustomersTabel`
-- [x] Styling the views with custom CSS on top of Bootstrap
+Both modules follow the same path: Razor view, controller action, EF Core `DbContext`, SQL Server. The controllers use anti-forgery validation on POST actions. `Program.cs` sets up dependency injection, middleware, and routing.
 
 ## Tech stack
 
-| Layer | What I used |
+| Layer | What it uses |
 | --- | --- |
 | Framework | ASP.NET Core MVC on .NET 10 |
 | Data access | EF Core 10 with SQL Server, code-first |
 | Views | Razor, Bootstrap, custom CSS |
-| Tooling | `dotnet ef` migrations, Visual Studio |
+| Tooling | .NET CLI, `dotnet ef`, Visual Studio solution file |
 
 ## Project structure
 
 ```text
 .
-├── Controllers/        HomeController, ItemController, CustomerController
-├── Data/               Dbcontextapp, the EF Core context
-├── Migrations/         code-first migrations for items and customers
-├── Models/             item, ClsCustomer, ErrorViewModel
-├── Views/              Razor views per controller and the shared layout
-├── wwwroot/            Bootstrap, jQuery, site CSS
-├── Program.cs          app setup: MVC, DbContext, middleware
-└── appsettings.json    connection string
+├── Controllers/        Home, item, and customer actions
+├── Data/               Dbcontextapp for items, customers, and categories
+├── Migrations/         dbitems, CustomersTabel, and Category
+├── Models/             item, ClsCustomer, ClsCategory, ErrorViewModel
+├── Views/              Razor views by controller and a shared layout
+├── wwwroot/            Static assets, including site CSS and JavaScript
+├── FirstASP.csproj     The single web project
+├── Program.cs          App setup and routes
+└── appsettings.json    Default configuration, including the SQL Server connection name
 ```
 
 ## Running it locally
 
-Requirements: .NET 10 SDK, SQL Server (LocalDB or Express), and the EF CLI (`dotnet tool install --global dotnet-ef`).
+Install the **.NET 10 SDK** and use a **SQL Server** instance you can connect to. Set `ConnectionStrings:MyConnectionString` to your own development database. You can override it with the `ConnectionStrings__MyConnectionString` environment variable instead of editing the tracked config file. Keep real database passwords out of Git.
 
 ```bash
 git clone https://github.com/marwansaber3345/ASP.net.git
 cd ASP.net
 
-# point MyConnectionString in appsettings.json at your SQL Server instance
+# If the EF CLI is not already installed:
+dotnet tool install --global dotnet-ef --version "10.0.*"
+
+# After configuring your SQL Server connection:
 dotnet ef database update
-dotnet run
+dotnet run --launch-profile http
 ```
 
-Then open the URL printed in the console and use the **Items** and **Customers** links in the navbar.
+Open the URL printed in the console and choose **Items** or **Customers** from the navbar. A fresh database has no categories, so leave the category blank until category rows exist in your development database.
 
 ## What comes next
 
-- Edit and delete actions for both modules (the buttons in the Items table are there, the actions are not yet)
-- Async queries with `ToListAsync`
-- Moving data access behind a repository layer
-- Authentication with ASP.NET Core Identity, then a REST API
+- Tighten validation and handling of missing records in the edit and delete flows.
+- Decide how to add and manage categories from the app.
+- Practice async EF Core queries. Repository abstraction, Identity, and a REST API are not implemented in this project.
 
 ## Notes
 
-This is a learning project, not production code. I keep the commits small and close to the lessons, so I can look back and see how each idea was added.
-
----
+This is a learning project, not production code. The commit history shows how the project grew from simple list and create screens to edit, delete, and item categories.
 
 **Marwan Saber** | [github.com/marwansaber3345](https://github.com/marwansaber3345)
