@@ -11,13 +11,17 @@ A small inventory and customer management app for learning ASP.NET Core MVC. The
 
 | Part | What's in the app | What's being practiced |
 | --- | --- | --- |
-| Items | List, add, edit, and confirm deletion of items with a name, a price, and an optional category. The list shows the price, the created date, and the category name (or `No Category` when the item has none). A duplicate item name is rejected on create and edit. | Razor forms, model binding and validation, redirecting after a POST, loading related data with EF Core `Include`, and an async list query that takes the request's `CancellationToken`. |
-| Customers | List, add, edit, and confirm deletion of customers with a name, an email, and an age. A duplicate email is rejected on create and edit. | The same MVC form flow with Data Annotations: `[Required]`, `[StringLength(100)]`, `[EmailAddress]`. |
-| Categories | List every category with the number of items in it, add, edit, and confirm deletion. A duplicate name is rejected on create and edit. | A second full CRUD flow on top of a generic repository, loading the related items with `Include`, and filling the item dropdown from the database. |
+| Items | List, add, edit, and confirm deletion of items with a name, a price, and an optional category. The list shows the price, the created date, and the category name (or `No Category` when the item has none). A duplicate name is rejected on create and edit, and the database refuses one too. Editing an item keeps its original created date. | Razor forms, model binding and validation, redirecting after a POST, loading a related entity with EF Core `Include`, async queries that take the request's `CancellationToken`, and updating the row loaded from the database instead of the entity posted back. |
+| Customers | List, add, edit, and confirm deletion of customers with a name, an email, and an age. A duplicate email is rejected on create and edit, and the database refuses one too. | The same MVC form flow with Data Annotations: `[Required]`, `[StringLength]`, `[EmailAddress]`, `[Range]`. |
+| Categories | List every category with the number of items in it, add, edit, and confirm deletion. A duplicate name is rejected on create and edit, and the database refuses one too. | A second full CRUD flow on top of a generic repository, `Include` with an expression instead of a string, counting related rows, and filling the item dropdown from the database. |
 
-All three modules follow the same path: Razor view, controller action, EF Core, SQL Server. POST actions use anti-forgery validation and redirect back to the list with a `TempData` success message, which the list view shows as a dismissible banner.
+All three modules follow the same path: Razor view, controller action, repository, EF Core, SQL Server. Every action is async and accepts the request's `CancellationToken`. POST actions use anti-forgery validation and redirect back to the list with a `TempData` success message, which the list view shows as a dismissible banner.
 
-Data access is not uniform yet. `CategoryController` does everything through a generic repository (`IRepositories<T>`, implemented by `MainRepositorie<T>` and registered as an open generic in `Program.cs`). `CustomerController` uses the repository for its edit lookup and the `DbContext` for the rest. `ItemController` uses `DbContext` directly. The Items and Customers list actions are async (`ToListAsync` with the request's cancellation token); create, edit, and delete are still synchronous.
+Data access goes through one place. All three controllers read and write through the same generic repository, `IRepositories<T>`, implemented by `MainRepositorie<T>` and registered as an open generic in `Program.cs`; no controller touches `DbContext` directly. List and duplicate-check queries run with `AsNoTracking`, while edit and delete load the tracked row so the change is saved in place. Related data is included with an expression, `i => i.Category!` and `c => c.items`, so a mistyped property fails at compile time rather than at runtime.
+
+Validation matches the columns. `item.Name` is capped at 100 characters, `ClsCategory.Name` at 60, `ClsCustomer.Name` at 100, and the email at 256 with `[EmailAddress]`; `Price` and `age` have ranges. The uniqueness the controllers check in code is also enforced by the database: `Categories.Name`, `items.Name`, and `Customers.Email` each carry a unique index, created in the `fix-bugs` migration.
+
+Database write errors are logged, not swallowed. Every write goes through the repository, which catches `DbUpdateException`, logs it with the exception through `ILogger`, and reports failure. The controller logs which row failed and returns a message that names the database as the cause; the Category edit action still returns the older "try again later" text. Delete actions take an id rather than the posted entity, re-check that the row still exists, and return 404 when it does not.
 
 ## Tech stack
 
@@ -25,7 +29,7 @@ Data access is not uniform yet. `CategoryController` does everything through a g
 | --- | --- |
 | Framework | ASP.NET Core MVC on .NET 10 |
 | Data access | EF Core 10 with SQL Server, code-first migrations |
-| Data patterns | Constructor injection, a generic repository over `DbContext`, `TempData` for post-redirect-get messages |
+| Data patterns | Constructor injection, a generic repository over `DbContext`, async EF Core calls, `TempData` for post-redirect-get messages |
 | Views | Razor, Bootstrap, Bootstrap Icons, and per-page CSS inside each view |
 | Tooling | .NET CLI, `dotnet ef`, the `FirstASP.slnx` solution file |
 
@@ -47,8 +51,8 @@ The layout has a navbar and a footer linking Home, Items, Customers, Categories,
 ```text
 .
 ├── Controllers/        Home, Item, Customer, and Category actions
-├── Data/               Dbcontextapp, the EF Core context
-├── Migrations/         dbitems, CustomersTabel, and Category
+├── Data/               Dbcontextapp, the EF Core context and its model rules
+├── Migrations/         dbitems, CustomersTabel, Category, and fix-bugs
 ├── Models/             item, ClsCustomer, ClsCategory, ErrorViewModel
 ├── Repositories/       Base/IRepositories.cs and MainRepositorie.cs, the generic repository
 ├── Views/              Razor views by controller and a shared layout
@@ -61,7 +65,7 @@ The layout has a navbar and a footer linking Home, Items, Customers, Categories,
 
 ## Database
 
-Three code-first migrations build the schema: `dbitems` creates the `items` table, `CustomersTabel` creates the `Customers` table, and `Category` creates the `Categories` table plus a nullable `items.Categoryid` foreign key and its index. Column types follow the models: `items.Name` and `Customers.Email` are `nvarchar(max)`, `Customers.Name` is `nvarchar(100)`, `Categories.Name` is `nvarchar(60)`, and `items.Price` is `decimal(18,2)`. There is no seed data, so a fresh database starts with no categories, items, or customers.
+Four code-first migrations build the schema: `dbitems` creates the `items` table, `CustomersTabel` creates the `Customers` table, `Category` creates the `Categories` table plus a nullable `items.Categoryid` foreign key and its index, and `fix-bugs` sets the column lengths and adds the three unique indexes. Column types follow the models: `items.Name` is `nvarchar(100)` and unique, `items.Price` is `decimal(18,2)`, `Customers.Name` is `nvarchar(100)`, `Customers.Email` is `nvarchar(256)` and unique, `Categories.Name` is `nvarchar(60)` and unique, and `items.Categoryid` is a nullable `int`. There is no seed data, so a fresh database starts with no categories, items, or customers.
 
 ## Running it locally
 
@@ -83,14 +87,14 @@ Open the URL printed in the console (`http://localhost:5168` with the `http` pro
 
 ## What comes next
 
-- Validation that matches the database columns: a maximum length on item names and customer emails, and a range on price and age.
 - Input models for the POST actions instead of binding the entity itself.
 - Paging and sorting on the three lists.
-- Finishing the move to one data-access style, and async versions of the remaining actions.
+- The Categories list still loads every item of every category to show the count; a projection with `Select` would send one query and one number per row.
+- Renaming `IRepositories` and `MainRepositorie` to `IRepository` and `Repository`.
 - A test project. Authentication and a REST API are not implemented here.
 
 ## Notes
 
-This is a learning project, not production code. The commit history shows how it grew: items and customers first, then edit and delete with `TempData`, then item categories, then async list queries with a repository layer, then category management with its own pages.
+This is a learning project, not production code. The commit history shows how it grew: items and customers first, then edit and delete with `TempData`, then item categories, then async list queries with a repository layer, then category management with its own pages, then a pass that fixed the edit and delete bugs, moved all three controllers onto the repository, and added the validation and unique indexes.
 
 **Marwan Saber** | [github.com/marwansaber3345](https://github.com/marwansaber3345)
