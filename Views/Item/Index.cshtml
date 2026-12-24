@@ -1,6 +1,5 @@
 ﻿@model IEnumerable<item>
 
-<!-- Google Fonts (Poppins) + Bootstrap Icons -->
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
@@ -53,7 +52,6 @@
         backdrop-filter: blur(4px);
     }
 
-    /* زر إضافة عنصر جديد */
     .btn-add-item {
         background-color: #10b981;
         color: #ffffff;
@@ -154,7 +152,21 @@
         font-size: 0.88rem;
     }
 
-    /* أزرار التعديل والحذف */
+    .category-badge {
+        background-color: #f0fdfa;
+        color: #0f766e;
+        font-weight: 500;
+        padding: 0.3rem 0.75rem;
+        border-radius: 50px;
+        font-size: 0.85rem;
+        display: inline-block;
+    }
+
+    .category-empty {
+        background-color: #f1f5f9;
+        color: #64748b;
+    }
+
     .action-btns {
         display: flex;
         align-items: center;
@@ -197,7 +209,19 @@
             box-shadow: 0 4px 10px rgba(220, 38, 38, 0.3);
         }
 
-    /* ===== Items TempData Alert ===== */
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1.5rem;
+        color: #64748b;
+    }
+
+        .empty-state i {
+            font-size: 2.5rem;
+            color: #6ee7b7;
+            display: block;
+            margin-bottom: 0.75rem;
+        }
+
     .item-alert {
         font-family: 'Poppins', sans-serif;
         display: flex;
@@ -237,21 +261,18 @@
                 opacity: 1;
             }
 
-    /* Add / Success */
     .item-alert-add {
         background-color: #ecfdf5;
         color: #065f46;
         border-left-color: #10b981;
     }
 
-    /* Update / Edit */
     .item-alert-update {
         background-color: #fffbeb;
         color: #92400e;
         border-left-color: #f59e0b;
     }
 
-    /* Delete */
     .item-alert-delete {
         background-color: #fff1f2;
         color: #9f1239;
@@ -284,8 +305,6 @@
 </style>
 
 <div class="container py-4 items-page">
-
-    <!-- رسالة التنبيه TempData -->
     @if (TempData["SuccessData"] != null)
     {
         var msg = TempData["SuccessData"]!.ToString() ?? "";
@@ -311,7 +330,6 @@
         </div>
     }
 
-    <!-- الهيدر العلوي -->
     <div class="page-header">
         <div>
             <h1>Items Inventory</h1>
@@ -327,50 +345,65 @@
         </div>
     </div>
 
-    <!-- كارت الجدول -->
     <div class="table-card">
         <table class="custom-table">
             <thead>
                 <tr>
-                    <th>ID</th>
+                    <th>#</th>
                     <th>Item Name</th>
                     <th>Item Price</th>
                     <th>Created Date</th>
+                    <th>Category</th>
                     <th class="text-end">Actions</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach (var item in Model)
+                @if (!Model.Any())
                 {
                     <tr>
-                        <td>
-                            <span class="id-badge">#@item.Id</span>
-                        </td>
-                        <td>
-                            <span class="item-name">@item.Name</span>
-                        </td>
-                        <td>
-                            <span class="price-tag">$@item.Price.ToString("N2")</span>
-                        </td>
-                        <td>
-                            <span class="date-text">@item.CreatedDate.ToString("dd MMM yyyy")</span>
-                        </td>
-                        <td>
-                            <span class="Category">@(item.Category?.Name ?? "No Category")</span>
-                        </td>
-                        <td>
-                            <div class="action-btns">
-                                <a asp-controller="Item" asp-action="Edit" asp-route-id="@item.Id"
-                                   class="btn-action btn-edit" title="Edit Item">
-                                    <i class="bi bi-pencil-square"></i>
-                                </a>
-                                <a asp-controller="Item" asp-action="Delete" asp-route-id="@item.Id"
-                                   class="btn-action btn-delete" title="Delete Item">
-                                    <i class="bi bi-trash3"></i>
-                                </a>
-                            </div>
+                        <td colspan="6" class="empty-state">
+                            <i class="bi bi-box-seam"></i>
+                            No items found yet. Click <strong>Add New Item</strong> to create one.
                         </td>
                     </tr>
+                }
+                else
+                {
+                    int rowNumber = 1;
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="id-badge">#@(rowNumber++)</span>
+                            </td>
+                            <td>
+                                <span class="item-name">@item.Name</span>
+                            </td>
+                            <td>
+                                <span class="price-tag">$@item.Price.ToString("N2")</span>
+                            </td>
+                            <td>
+                                <span class="date-text">@item.CreatedDate.ToString("dd MMM yyyy")</span>
+                            </td>
+                            <td>
+                                <span class="category-badge @(item.Category == null ? "category-empty" : "")">
+                                    @(item.Category?.Name ?? "No Category")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="action-btns">
+                                    <a asp-controller="Item" asp-action="Edit" asp-route-id="@item.Id"
+                                       class="btn-action btn-edit" title="Edit Item">
+                                        <i class="bi bi-pencil-square"></i>
+                                    </a>
+                                    <a asp-controller="Item" asp-action="Delete" asp-route-id="@item.Id"
+                                       class="btn-action btn-delete" title="Delete Item">
+                                        <i class="bi bi-trash3"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
                 }
             </tbody>
         </table>

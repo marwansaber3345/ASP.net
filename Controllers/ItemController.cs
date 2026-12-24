@@ -14,8 +14,8 @@ namespace FirstASP.Controllers
         {
             _db = db;
         }
-            
-        private  void LoadCategories(int? selectedId = null)
+
+        private void LoadCategories(int? selectedId = null)
         {
             var categories = _db.Categories.ToList();
             ViewBag.CategoryList = new SelectList(categories, "id", "Name", selectedId);
@@ -24,10 +24,10 @@ namespace FirstASP.Controllers
 
         public async Task<IActionResult> Index(CancellationToken CT)
         {
-           var items =await _db.items
-                .AsNoTrackingWithIdentityResolution()
-                .Include(i=>i.Category)
-                .ToListAsync(CT);
+            var items = await _db.items
+                 .AsNoTrackingWithIdentityResolution()
+                 .Include(i => i.Category)
+                 .ToListAsync(CT);
             return View(items);
         }
 
@@ -50,10 +50,19 @@ namespace FirstASP.Controllers
 
             if (ModelState.IsValid)
             {
-                _db.items.Add(item);
-                _db.SaveChanges();
-                TempData["SuccessData"] = "Item Has Been Added Successfully";
-                return RedirectToAction("Index");
+                try
+                {
+                    _db.items.Add(item);
+                    _db.SaveChanges();
+                    TempData["SuccessData"] = "Item Has Been Added Successfully";
+                    return RedirectToAction("Index");
+                }
+                catch (Exception)
+                {
+                    ModelState.AddModelError("", "Can't Add item now try again later");
+                    LoadCategories(item.Categoryid);
+                    return View(item);
+                }
             }
 
             LoadCategories(item.Categoryid);
@@ -84,10 +93,19 @@ namespace FirstASP.Controllers
 
             if (ModelState.IsValid)
             {
-                _db.items.Update(item);
-                _db.SaveChanges();
-                TempData["SuccessData"] = "Item Has Been Updated Successfully";
-                return RedirectToAction("Index");
+                try
+                {
+                    _db.items.Update(item);
+                    _db.SaveChanges();
+                    TempData["SuccessData"] = "Item Has Been Updated Successfully";
+                    return RedirectToAction("Index");
+                }
+                catch (Exception)
+                {
+                    ModelState.AddModelError("", "Can't Edit item now try again later");
+                    LoadCategories(item.Categoryid);
+                    return View(item);
+                }
             }
 
             LoadCategories(item.Categoryid);
@@ -112,10 +130,24 @@ namespace FirstASP.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Delete(item item)
         {
-            _db.items.Remove(item);
-            _db.SaveChanges();
-            TempData["SuccessData"] = "Item Has Been Deleted Successfully";
-            return RedirectToAction("Index");
+            if (item == null)
+            {
+                return NotFound();
+            }
+
+            try
+            {
+                _db.items.Remove(item);
+                _db.SaveChanges();
+                TempData["SuccessData"] = "Item Has Been Deleted Successfully";
+                return RedirectToAction("Index");
+            }
+            catch (Exception)
+            {
+                ModelState.AddModelError("", "Can't Delete item now try again later");
+                LoadCategories(item.Categoryid);
+                return View(item);
+            }
         }
     }
 }

@@ -64,19 +64,6 @@
             outline: none;
         }
 
-    .input-group-text-custom {
-        background-color: #f8fafc;
-        border: 1.5px solid #cbd5e1;
-        border-right: none;
-        border-radius: 10px 0 0 10px;
-        color: #059669;
-        font-weight: 600;
-    }
-
-    .price-input {
-        border-radius: 0 10px 10px 0 !important;
-    }
-
     .form-actions {
         display: flex;
         justify-content: flex-end;
@@ -138,7 +125,6 @@
 </style>
 
 <div class="container py-4 create-item-page">
-    <!-- Header -->
     <div class="form-header">
         <div>
             <h1>Add New Customer</h1>
@@ -147,34 +133,28 @@
         <i class="bi bi-person-plus fs-2 text-success"></i>
     </div>
 
-    <!-- Form Card -->
     <div class="form-card">
         <form method="post" asp-action="Create">
             <div asp-validation-summary="ModelOnly" class="text-danger mb-3"></div>
-            <div asp-validation-summary="All"></div>
-            <!-- Customer Name -->
+
             <div class="mb-3">
                 <label asp-for="Name" class="form-label-custom">Customer Name</label>
                 <input asp-for="Name" class="form-control form-control-custom" placeholder="e.g., John Doe" required />
                 <span asp-validation-for="Name" class="text-danger small"></span>
-               
             </div>
 
-            <!-- Customer Email -->
             <div class="mb-3">
                 <label asp-for="Email" class="form-label-custom">Customer Email</label>
                 <input asp-for="Email" type="email" class="form-control form-control-custom" placeholder="e.g., john.doe@example.com" required />
                 <span asp-validation-for="Email" class="text-danger small"></span>
             </div>
 
-            <!-- Customer age -->
             <div class="mb-3">
                 <label asp-for="age" class="form-label-custom">Customer Age</label>
                 <input asp-for="age" type="number" class="form-control form-control-custom" placeholder="e.g., 30" required />
                 <span asp-validation-for="age" class="text-danger small"></span>
             </div>
 
-            <!-- Action Buttons -->
             <div class="form-actions">
                 <a asp-controller="Customer" asp-action="Index" class="btn-back">
                     <i class="bi bi-arrow-left"></i> Back to List
@@ -182,12 +162,10 @@
                 <button type="submit" class="btn-save">
                     <i class="bi bi-check-lg"></i> Save Customer
                 </button>
-               
             </div>
         </form>
     </div>
 </div>
-
 
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />

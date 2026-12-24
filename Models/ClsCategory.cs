@@ -10,6 +10,6 @@ namespace FirstASP.Models
         [Column("Name",TypeName ="nvarchar(60)")]
         public string Name { get; set; }
 
-        public ICollection<item> items { get; set; }
+        public ICollection<item> items { get; set; } = new List<item>();
     }
 }
