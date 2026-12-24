@@ -1,144 +1,130 @@
-﻿using FirstASP.Data;
-using FirstASP.Models;
+﻿using FirstASP.Models;
 using FirstASP.Repositories.Base;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace FirstASP.Controllers
 {
     public class CustomerController : Controller
     {
-        private readonly Dbcontextapp _db;
         private readonly IRepositories<ClsCustomer> _repo;
+        private readonly ILogger<CustomerController> _logger;
 
-        public CustomerController(Dbcontextapp db, IRepositories<ClsCustomer> repo)
+        public CustomerController(
+            IRepositories<ClsCustomer> repo,
+            ILogger<CustomerController> logger)
         {
             _repo = repo;
-            _db = db;
+            _logger = logger;
         }
 
-
-        public async Task<IActionResult> Index(CancellationToken cancellationToken)
+        public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var customers = await _db.Customers
-                .AsNoTracking()
-                .ToListAsync(cancellationToken);
-
+            var customers = await _repo.FindAllAsync();
             return View(customers);
         }
+
         public IActionResult Create()
         {
             return View();
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(ClsCustomer customer)
+        public async Task<IActionResult> Create(ClsCustomer customer, CancellationToken ct)
         {
-            if (_db.Customers.Any(c => c.Email == customer.Email))
+            if (await _repo.SelectOneAsync(c => c.Email == customer.Email, ct) != null)
             {
                 ModelState.AddModelError("Email", "This email already exists");
             }
 
-
             if (ModelState.IsValid)
             {
-                try
+                if (await _repo.AddAsync(customer, ct))
                 {
-                    _db.Customers.Add(customer);
-                    _db.SaveChanges();
                     TempData["SuccessData"] = "Customer Has Been Added Successfully";
                     return RedirectToAction("Index");
                 }
-                catch (Exception)
-                {
 
-                    ModelState.AddModelError("", "Can't Save now Try again later");
-                    return View(customer);
-                }
+                _logger.LogError("Failed to add customer with email {Email}", customer.Email);
+                ModelState.AddModelError("", "Database error: couldn't add the customer. Check your inputs or duplicates.");
             }
-            return View(customer);
 
+            return View(customer);
         }
 
-
-        public IActionResult Edit(int? id)
+        public async Task<IActionResult> Edit(int? id, CancellationToken ct)
         {
             if (id == null || id == 0)
                 return NotFound();
 
-            var Customer = _repo.FindByid((int)id);
-            if (Customer == null)
+            var customer = await _repo.FindByidAsync(id.Value, ct);
+            if (customer == null)
                 return NotFound();
 
-
-            return View(Customer);
+            return View(customer);
         }
+
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(ClsCustomer customer)
+        public async Task<IActionResult> Edit(ClsCustomer customer, CancellationToken ct)
         {
-            if (_db.Customers.Any(c => c.Email == customer.Email && c.Id != customer.Id))
+            if (await _repo.SelectOneAsync(c => c.Email == customer.Email && c.Id != customer.Id, ct) != null)
             {
                 ModelState.AddModelError("Email", "This email already exists");
             }
 
-
             if (ModelState.IsValid)
             {
+                var existingCustomer = await _repo.FindByidAsync(customer.Id, ct);
+                if (existingCustomer == null)
+                    return NotFound();
 
-                try
+                existingCustomer.Name = customer.Name;
+                existingCustomer.Email = customer.Email;
+                existingCustomer.age = customer.age;
+
+                if (await _repo.UpdateAsync(existingCustomer, ct))
                 {
-                    _db.Customers.Update(customer);
-                    _db.SaveChanges();
                     TempData["SuccessData"] = "Customer Has Been Updated Successfully";
                     return RedirectToAction("Index");
                 }
-                catch (Exception)
-                {
 
-                    ModelState.AddModelError("", "Can't Update now Try again later");
-                    return View(customer);
-                }
+                _logger.LogError("Failed to update customer {CustomerId}", customer.Id);
+                ModelState.AddModelError("", "Database error: couldn't update the customer. Check your inputs or duplicates.");
             }
-            return View(customer);
 
+            return View(customer);
         }
 
-        public IActionResult Delete(int? id)
+        public async Task<IActionResult> Delete(int? id, CancellationToken ct)
         {
             if (id == null || id == 0)
                 return NotFound();
 
-            var Customer = _db.Customers.FirstOrDefault(c => c.Id == id);
-            if (Customer == null)
-                return NotFound();
-
-
-            return View(Customer);
-        }
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult Delete(ClsCustomer customer)
-        {
+            var customer = await _repo.FindByidAsync(id.Value, ct);
             if (customer == null)
                 return NotFound();
-            try
+
+            return View(customer);
+        }
+
+        [HttpPost, ActionName("Delete")]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
+        {
+            var customer = await _repo.FindByidAsync(id, ct);
+            if (customer == null)
+                return NotFound();
+
+            if (await _repo.DeleteAsync(customer, ct))
             {
-                _db.Customers.Remove(customer);
-                _db.SaveChanges();
                 TempData["SuccessData"] = "Customer Has Been Deleted Successfully";
                 return RedirectToAction("Index");
             }
-            catch (Exception)
-            {
-                ModelState.AddModelError("", "Can't Delete now Try again later");
-                return View(customer);
-            }
 
-
-
+            _logger.LogError("Failed to delete customer {CustomerId}", id);
+            ModelState.AddModelError("", "Database error: couldn't delete the customer. It may be linked to other records.");
+            return View(customer);
         }
-
     }
 }

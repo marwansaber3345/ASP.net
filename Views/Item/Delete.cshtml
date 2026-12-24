@@ -170,7 +170,7 @@
 <div class="container py-4 create-item-page">
     <div class="form-header">
         <div>
-            <h1>]Delete Item</h1>
+            <h1>Delete Item</h1>
             <p>Are u sure to delete this item </p>
         </div>
         <i class="bi bi-box-seam fs-2 text-success"></i>
@@ -178,6 +178,7 @@
 
     <div class="form-card">
         <form method="post" asp-action="Delete">
+            <input asp-for="Id" type="hidden" />
             <!-- Shows only when validation errors exist -->
             <div asp-validation-summary="ModelOnly"></div>
             <div class="mb-3">

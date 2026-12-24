@@ -2,23 +2,24 @@
 
 namespace FirstASP.Repositories.Base
 {
-    public interface IRepositories<T> where T:class
+    public interface IRepositories<T> where T : class
     {
-        public T? FindByid(int id);
+        T? FindByid(int id);
+        Task<T?> FindByidAsync(int id, CancellationToken ct = default);
 
-        public T ?SelectOne(Expression <Func<T,bool>> match);
+        T? SelectOne(Expression<Func<T, bool>> match);
+        Task<T?> SelectOneAsync(Expression<Func<T, bool>> match, CancellationToken ct = default);
 
-        public IEnumerable<T> FindAll();
+        IEnumerable<T> FindAll();
+        IEnumerable<T> FindAll(params Expression<Func<T, object>>[] includes);
 
-        public Task<T?> FindByidAsync(int id);
-        public Task<IEnumerable<T>> FindAllAsync();
-        public Task<IEnumerable<T>> FindAllAsync(params string[] agers);
+        Task<IEnumerable<T>> FindAllAsync(CancellationToken ct = default);
+        Task<IEnumerable<T>> FindAllAsync(CancellationToken ct = default, params Expression<Func<T, object>>[] includes);
 
-        public IEnumerable<T> FindAll(params string[] agers);
-        public bool Add(T item);
-        public bool Update(T item);
+        Task<int> CountAsync(Expression<Func<T, bool>> match, CancellationToken ct = default);
 
-        public bool Delete(T item);
-
+        Task<bool> AddAsync(T item, CancellationToken ct = default);
+        Task<bool> UpdateAsync(T item, CancellationToken ct = default);
+        Task<bool> DeleteAsync(T item, CancellationToken ct = default);
     }
 }

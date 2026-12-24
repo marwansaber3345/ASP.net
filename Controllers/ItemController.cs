@@ -1,153 +1,146 @@
-﻿using FirstASP.Data;
-using FirstASP.Models;
+﻿using FirstASP.Models;
+using FirstASP.Repositories.Base;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
-using Microsoft.EntityFrameworkCore;
 
 namespace FirstASP.Controllers
 {
     public class ItemController : Controller
     {
-        private readonly Dbcontextapp _db;
+        private readonly IRepositories<item> _itemRepo;
+        private readonly IRepositories<ClsCategory> _categoryRepo;
+        private readonly ILogger<ItemController> _logger;
 
-        public ItemController(Dbcontextapp db)
+        public ItemController(
+            IRepositories<item> itemRepo,
+            IRepositories<ClsCategory> categoryRepo,
+            ILogger<ItemController> logger)
         {
-            _db = db;
+            _itemRepo = itemRepo;
+            _categoryRepo = categoryRepo;
+            _logger = logger;
         }
 
-        private void LoadCategories(int? selectedId = null)
+        private async Task LoadCategoriesAsync(int? selectedId = null, CancellationToken ct = default)
         {
-            var categories = _db.Categories.ToList();
+            var categories = await _categoryRepo.FindAllAsync(ct);
             ViewBag.CategoryList = new SelectList(categories, "id", "Name", selectedId);
         }
 
-
-        public async Task<IActionResult> Index(CancellationToken CT)
+        public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var items = await _db.items
-                 .AsNoTrackingWithIdentityResolution()
-                 .Include(i => i.Category)
-                 .ToListAsync(CT);
+            var items = await _itemRepo.FindAllAsync(ct, i => i.Category!);
             return View(items);
         }
 
-
-
-        public IActionResult Create()
+        public async Task<IActionResult> Create(CancellationToken ct)
         {
-            LoadCategories();
+            await LoadCategoriesAsync(ct: ct);
             return View();
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Create(item item)
+        public async Task<IActionResult> Create(item item, CancellationToken ct)
         {
-            if (_db.items.Any(i => i.Name == item.Name))
+            if (await _itemRepo.SelectOneAsync(i => i.Name == item.Name, ct) != null)
             {
                 ModelState.AddModelError("Name", "This item already exists");
             }
 
             if (ModelState.IsValid)
             {
-                try
+                if (await _itemRepo.AddAsync(item, ct))
                 {
-                    _db.items.Add(item);
-                    _db.SaveChanges();
                     TempData["SuccessData"] = "Item Has Been Added Successfully";
                     return RedirectToAction("Index");
                 }
-                catch (Exception)
-                {
-                    ModelState.AddModelError("", "Can't Add item now try again later");
-                    LoadCategories(item.Categoryid);
-                    return View(item);
-                }
+
+                _logger.LogError("Failed to add item {ItemName}", item.Name);
+                ModelState.AddModelError("", "Database error: couldn't add the item. Check your inputs or duplicates.");
             }
 
-            LoadCategories(item.Categoryid);
+            await LoadCategoriesAsync(item.Categoryid, ct);
             return View(item);
         }
 
-        public IActionResult Edit(int? id)
+        public async Task<IActionResult> Edit(int? id, CancellationToken ct)
         {
             if (id == null || id == 0)
                 return NotFound();
 
-            var item = _db.items.FirstOrDefault(i => i.Id == id);
+            var item = await _itemRepo.FindByidAsync(id.Value, ct);
             if (item == null)
                 return NotFound();
 
-            LoadCategories(item.Categoryid);
+            await LoadCategoriesAsync(item.Categoryid, ct);
             return View(item);
         }
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public IActionResult Edit(item item)
+        public async Task<IActionResult> Edit(item item, CancellationToken ct)
         {
-            if (_db.items.Any(i => i.Name == item.Name && i.Id != item.Id))
+            if (await _itemRepo.SelectOneAsync(i => i.Name == item.Name && i.Id != item.Id, ct) != null)
             {
                 ModelState.AddModelError("Name", "This item already exists");
             }
 
             if (ModelState.IsValid)
             {
-                try
+                var existingItem = await _itemRepo.FindByidAsync(item.Id, ct);
+                if (existingItem == null)
+                    return NotFound();
+
+                existingItem.Name = item.Name;
+                existingItem.Price = item.Price;
+                existingItem.Categoryid = item.Categoryid;
+
+                if (await _itemRepo.UpdateAsync(existingItem, ct))
                 {
-                    _db.items.Update(item);
-                    _db.SaveChanges();
                     TempData["SuccessData"] = "Item Has Been Updated Successfully";
                     return RedirectToAction("Index");
                 }
-                catch (Exception)
-                {
-                    ModelState.AddModelError("", "Can't Edit item now try again later");
-                    LoadCategories(item.Categoryid);
-                    return View(item);
-                }
+
+                _logger.LogError("Failed to update item {ItemId}", item.Id);
+                ModelState.AddModelError("", "Database error: couldn't update the item. Check your inputs or duplicates.");
             }
 
-            LoadCategories(item.Categoryid);
+            await LoadCategoriesAsync(item.Categoryid, ct);
             return View(item);
         }
 
-        public IActionResult Delete(int? id)
+        public async Task<IActionResult> Delete(int? id, CancellationToken ct)
         {
             if (id == null || id == 0)
                 return NotFound();
 
-            var item = _db.items.FirstOrDefault(i => i.Id == id);
-
+            var item = await _itemRepo.FindByidAsync(id.Value, ct);
             if (item == null)
                 return NotFound();
-            LoadCategories(item.Categoryid);
 
+            await LoadCategoriesAsync(item.Categoryid, ct);
             return View(item);
         }
 
-        [HttpPost]
+        [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
-        public IActionResult Delete(item item)
+        public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
         {
+            var item = await _itemRepo.FindByidAsync(id, ct);
             if (item == null)
-            {
                 return NotFound();
-            }
 
-            try
+            if (await _itemRepo.DeleteAsync(item, ct))
             {
-                _db.items.Remove(item);
-                _db.SaveChanges();
                 TempData["SuccessData"] = "Item Has Been Deleted Successfully";
                 return RedirectToAction("Index");
             }
-            catch (Exception)
-            {
-                ModelState.AddModelError("", "Can't Delete item now try again later");
-                LoadCategories(item.Categoryid);
-                return View(item);
-            }
+
+            _logger.LogError("Failed to delete item {ItemId}", id);
+            ModelState.AddModelError("", "Database error: couldn't delete the item.");
+            await LoadCategoriesAsync(item.Categoryid, ct);
+            return View(item);
         }
     }
 }

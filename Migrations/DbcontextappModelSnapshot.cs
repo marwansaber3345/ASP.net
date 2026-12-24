@@ -37,6 +37,9 @@ namespace FirstASP.Migrations
 
                     b.HasKey("id");
 
+                    b.HasIndex("Name")
+                        .IsUnique();
+
                     b.ToTable("Categories");
                 });
 
@@ -50,7 +53,8 @@ namespace FirstASP.Migrations
 
                     b.Property<string>("Email")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(256)
+                        .HasColumnType("nvarchar(256)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -61,6 +65,9 @@ namespace FirstASP.Migrations
                         .HasColumnType("int");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
 
                     b.ToTable("Customers");
                 });
@@ -81,7 +88,8 @@ namespace FirstASP.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
@@ -89,6 +97,9 @@ namespace FirstASP.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Categoryid");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("items");
                 });

@@ -47,7 +47,6 @@
         animation: fadeUp 0.4s ease-out;
     }
 
-    /* Hide validation alert box when there are no errors */
     .validation-summary-valid {
         display: none;
     }
@@ -89,7 +88,6 @@
             outline: none;
         }
 
-        /* Highlight invalid fields automatically */
         .form-control-custom.input-validation-error {
             border-color: #ef4444;
         }
@@ -170,24 +168,23 @@
 <div class="container py-4 create-item-page">
     <div class="form-header">
         <div>
-            <h1>Add New Item</h1>
-            <p>Fill in the item details below to add it to inventory</p>
+            <h1>Edit Item</h1>
+            <p>Update the item details below</p>
         </div>
-        <i class="bi bi-box-seam fs-2 text-success"></i>
+        <i class="bi bi-pencil-square fs-2 text-success"></i>
     </div>
 
     <div class="form-card">
         <form method="post" asp-action="Edit">
-            <!-- Shows only when validation errors exist -->
+            <input asp-for="Id" type="hidden" />
             <div asp-validation-summary="ModelOnly"></div>
-            <!-- Item Name -->
+
             <div class="mb-3">
                 <label asp-for="Name" class="form-label-custom">Item Name</label>
                 <input asp-for="Name" class="form-control form-control-custom" placeholder="e.g., Wireless Mouse" />
                 <span asp-validation-for="Name" class="text-danger small d-block mt-1"></span>
             </div>
 
-            <!-- Item Price -->
             <div class="mb-3">
                 <label asp-for="Price" class="form-label-custom">Item Price</label>
                 <div class="input-group">
@@ -197,7 +194,6 @@
                 <span asp-validation-for="Price" class="text-danger small d-block mt-1"></span>
             </div>
 
-            <!-- Category Dropdown -->
             <div class="mb-3">
                 <label asp-for="Categoryid" class="form-label-custom">Category</label>
                 <select asp-for="Categoryid" asp-items="@ViewBag.CategoryList" class="form-select form-control-custom">
@@ -206,13 +202,12 @@
                 <span asp-validation-for="Categoryid" class="text-danger small d-block mt-1"></span>
             </div>
 
-            <!-- Action Buttons -->
             <div class="form-actions">
                 <a asp-controller="Item" asp-action="Index" class="btn-back">
                     <i class="bi bi-arrow-left"></i> Back to List
                 </a>
                 <button type="submit" class="btn-save">
-                    <i class="bi bi-check-lg"></i> Save Item
+                    <i class="bi bi-check-lg"></i> Save Changes
                 </button>
             </div>
         </form>
