@@ -1,4 +1,4 @@
-﻿using FirstASP.Data;
+using FirstASP.Data;
 using FirstASP.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -22,13 +22,22 @@ namespace FirstASP.Controllers
         }
 
 
-        public async Task<IActionResult> Index(CancellationToken CT)
+        public async Task<IActionResult> Index(string? search, CancellationToken CT)
         {
-           var items =await _db.items
+            if (string.IsNullOrWhiteSpace(search))
+            {
+                var items = await _db.items
+                    .AsNoTrackingWithIdentityResolution()
+                    .Include(i => i.Category)
+                    .ToListAsync(CT);
+                return View(items);
+            }
+
+            var filtered = await _db.items
                 .AsNoTrackingWithIdentityResolution()
-                .Include(i=>i.Category)
+                .Where(i => i.Name.Contains(search))
                 .ToListAsync(CT);
-            return View(items);
+            return View(filtered);
         }
 
 
