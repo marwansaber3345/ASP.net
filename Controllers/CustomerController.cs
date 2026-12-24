@@ -1,5 +1,6 @@
 ﻿using FirstASP.Data;
 using FirstASP.Models;
+using FirstASP.Repositories.Base;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -9,9 +10,11 @@ namespace FirstASP.Controllers
     public class CustomerController : Controller
     {
         private readonly Dbcontextapp _db;
+        private readonly IRepositories<ClsCustomer> _repo;
 
-        public CustomerController(Dbcontextapp db)
+        public CustomerController(Dbcontextapp db, IRepositories<ClsCustomer> repo)
         {
+            _repo = repo;
             _db = db;
         }
 
@@ -32,53 +35,71 @@ namespace FirstASP.Controllers
         [ValidateAntiForgeryToken]
         public IActionResult Create(ClsCustomer customer)
         {
-            if(_db.Customers.Where(c=> c.Email == customer.Email).Count()>1)
+            if (_db.Customers.Any(c => c.Email == customer.Email))
             {
-                ModelState.AddModelError("Customer Email", "this Email is exist");
+                ModelState.AddModelError("Email", "This email already exists");
             }
 
 
-            if(ModelState.IsValid)
+            if (ModelState.IsValid)
             {
+                try
+                {
+                    _db.Customers.Add(customer);
+                    _db.SaveChanges();
+                    TempData["SuccessData"] = "Customer Has Been Added Successfully";
+                    return RedirectToAction("Index");
+                }
+                catch (Exception)
+                {
 
-                _db.Customers.Add(customer);
-                _db.SaveChanges();
-                TempData["SuccessData"] = "Customer Has Been Added Successfully";
-                return RedirectToAction("Index");
+                    ModelState.AddModelError("", "Can't Save now Try again later");
+                    return View(customer);
+                }
             }
-                return View(customer);
-            
+            return View(customer);
+
         }
 
 
-        public IActionResult Edit(int ? id)
+        public IActionResult Edit(int? id)
         {
             if (id == null || id == 0)
                 return NotFound();
 
-            var Customer = _db.Customers.FirstOrDefault(c => c.Id == id);
+            var Customer = _repo.FindByid((int)id);
             if (Customer == null)
                 return NotFound();
-        
-            
+
+
             return View(Customer);
         }
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Edit(ClsCustomer customer)
         {
-            if (_db.Customers.Where(c => c.Email == customer.Email).Any())
+            if (_db.Customers.Any(c => c.Email == customer.Email && c.Id != customer.Id))
             {
-                ModelState.AddModelError("Customer Email", "this Email is exist");
+                ModelState.AddModelError("Email", "This email already exists");
             }
 
 
             if (ModelState.IsValid)
             {
-                _db.Customers.Update(customer);
-                _db.SaveChanges();
-                TempData["SuccessData"] = "Customer Has Been Updated Successfully";
-                return RedirectToAction("Index");
+
+                try
+                {
+                    _db.Customers.Update(customer);
+                    _db.SaveChanges();
+                    TempData["SuccessData"] = "Customer Has Been Updated Successfully";
+                    return RedirectToAction("Index");
+                }
+                catch (Exception)
+                {
+
+                    ModelState.AddModelError("", "Can't Update now Try again later");
+                    return View(customer);
+                }
             }
             return View(customer);
 
@@ -102,11 +123,20 @@ namespace FirstASP.Controllers
         {
             if (customer == null)
                 return NotFound();
-
+            try
+            {
                 _db.Customers.Remove(customer);
                 _db.SaveChanges();
-                TempData["SuccessData"] = "Customer Has Been Delted Successfully";
+                TempData["SuccessData"] = "Customer Has Been Deleted Successfully";
                 return RedirectToAction("Index");
+            }
+            catch (Exception)
+            {
+                ModelState.AddModelError("", "Can't Delete now Try again later");
+                return View(customer);
+            }
+
+
 
         }
 

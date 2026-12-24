@@ -179,6 +179,7 @@
     <div class="form-card">
         <form method="post" asp-action="Delete">
             <!-- Shows only when validation errors exist -->
+            <div asp-validation-summary="ModelOnly"></div>
             <div class="mb-3">
                 <label asp-for="Name"class="form-label-custom">Item Name</label>
                 <input asp-for="Name" disabled class="form-control form-control-custom" placeholder="e.g., Wireless Mouse" />
