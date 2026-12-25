@@ -17,11 +17,11 @@ A small inventory and customer management app for learning ASP.NET Core MVC. The
 
 All three modules follow the same path: Razor view, controller action, repository, EF Core, SQL Server. Every action is async and accepts the request's `CancellationToken`. POST actions use anti-forgery validation and redirect back to the list with a `TempData` success message, which the list view shows as a dismissible banner.
 
-Data access goes through one place. All three controllers read and write through the same generic repository, `IRepositories<T>`, implemented by `MainRepositorie<T>` and registered as an open generic in `Program.cs`; no controller touches `DbContext` directly. List and duplicate-check queries run with `AsNoTracking`, while edit and delete load the tracked row so the change is saved in place. Related data is included with an expression, `i => i.Category!` and `c => c.items`, so a mistyped property fails at compile time rather than at runtime.
+Data access goes through one place. All three controllers read and write through a single Unit of Work, `IUnitOfWorkcs`, implemented by `Unitofwork`, which owns the `DbContext` and exposes one generic repository per entity (`category`, `customer`, `item`), each an `IRepositories<T>` built by `MainRepositorie<T>` on that same context. No controller touches `DbContext` directly, and `Program.cs` registers the Unit of Work instead of the open generic repository. The repositories only stage changes: `Add`, `Update`, and `Delete` no longer save, and `SaveChangesAsync` is called from one place, `Unitofwork.CommitChangesAsync`, once per write action. List and duplicate-check queries run with `AsNoTracking`, while edit and delete load the tracked row so the change is saved in place. Related data is included with an expression, `i => i.Category!` and `c => c.items`, so a mistyped property fails at compile time rather than at runtime.
 
 Validation matches the columns. `item.Name` is capped at 100 characters, `ClsCategory.Name` at 60, `ClsCustomer.Name` at 100, and the email at 256 with `[EmailAddress]`; `Price` and `age` have ranges. The uniqueness the controllers check in code is also enforced by the database: `Categories.Name`, `items.Name`, and `Customers.Email` each carry a unique index, created in the `fix-bugs` migration.
 
-Database write errors are logged, not swallowed. Every write goes through the repository, which catches `DbUpdateException`, logs it with the exception through `ILogger`, and reports failure. The controllers return a message that names the database as the cause, and they do not log the failure a second time. Delete actions take an id rather than the posted entity, re-check that the row still exists, and return 404 when it does not.
+Database write errors are logged, not swallowed. Saving happens in the Unit of Work: `Unitofwork.CommitChangesAsync` catches `DbUpdateException`, logs it with the exception through `ILogger`, and returns `false` instead of throwing, so a failed save reaches the controller as a normal result and is never reported twice. The controllers return a message that names the database as the cause, and they do not log the failure a second time. Delete actions take an id rather than the posted entity, re-check that the row still exists, and return 404 when it does not.
 
 ## Tech stack
 
@@ -29,7 +29,7 @@ Database write errors are logged, not swallowed. Every write goes through the re
 | --- | --- |
 | Framework | ASP.NET Core MVC on .NET 10 |
 | Data access | EF Core 10 with SQL Server, code-first migrations |
-| Data patterns | Constructor injection, a generic repository over `DbContext`, async EF Core calls, `TempData` for post-redirect-get messages |
+| Data patterns | Constructor injection, a generic repository over `DbContext` behind a Unit of Work that owns the context and saves, async EF Core calls, `TempData` for post-redirect-get messages |
 | Views | Razor, Bootstrap, Bootstrap Icons, and per-page CSS inside each view |
 | Tooling | .NET CLI, `dotnet ef`, the `FirstASP.slnx` solution file |
 
@@ -54,7 +54,7 @@ The layout has a navbar and a footer linking Home, Items, Customers, Categories,
 ├── Data/               Dbcontextapp, the EF Core context and its model rules
 ├── Migrations/         dbitems, CustomersTabel, Category, and fix-bugs
 ├── Models/             item, ClsCustomer, ClsCategory, ErrorViewModel
-├── Repositories/       Base/IRepositories.cs and MainRepositorie.cs, the generic repository
+├── Repositories/       Base/IRepositories.cs, Base/IUnitOfWorkcs.cs, MainRepositorie.cs, and UnitOfwork.cs, the repository and Unit of Work layer
 ├── Views/              Razor views by controller and a shared layout
 ├── wwwroot/            Bootstrap, jQuery, the validation scripts, site CSS and JS
 ├── FirstASP.csproj     The single web project
