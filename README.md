@@ -21,7 +21,7 @@ Data access goes through one place. All three controllers read and write through
 
 Validation matches the columns. `item.Name` is capped at 100 characters, `ClsCategory.Name` at 60, `ClsCustomer.Name` at 100, and the email at 256 with `[EmailAddress]`; `Price` and `age` have ranges. The uniqueness the controllers check in code is also enforced by the database: `Categories.Name`, `items.Name`, and `Customers.Email` each carry a unique index, created in the `fix-bugs` migration.
 
-Database write errors are logged, not swallowed. Every write goes through the repository, which catches `DbUpdateException`, logs it with the exception through `ILogger`, and reports failure. The controller logs which row failed and returns a message that names the database as the cause; the Category edit action still returns the older "try again later" text. Delete actions take an id rather than the posted entity, re-check that the row still exists, and return 404 when it does not.
+Database write errors are logged, not swallowed. Every write goes through the repository, which catches `DbUpdateException`, logs it with the exception through `ILogger`, and reports failure. The controllers return a message that names the database as the cause, and they do not log the failure a second time. Delete actions take an id rather than the posted entity, re-check that the row still exists, and return 404 when it does not.
 
 ## Tech stack
 
