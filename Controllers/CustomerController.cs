@@ -6,18 +6,16 @@ namespace FirstASP.Controllers
 {
     public class CustomerController : Controller
     {
-        private readonly IRepositories<ClsCustomer> _repo;
+        private readonly IUnitOfWorkcs _uow;
 
-        public CustomerController(
-            IRepositories<ClsCustomer> repo,
-            ILogger<CustomerController> logger)
+        public CustomerController(IUnitOfWorkcs uow)
         {
-            _repo = repo;
+            _uow = uow;
         }
 
         public async Task<IActionResult> Index(CancellationToken ct)
         {
-            var customers = await _repo.FindAllAsync();
+            var customers = await _uow.customer.FindAllAsync(ct);
             return View(customers);
         }
 
@@ -30,14 +28,15 @@ namespace FirstASP.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(ClsCustomer customer, CancellationToken ct)
         {
-            if (await _repo.SelectOneAsync(c => c.Email == customer.Email, ct) != null)
+            if (await _uow.customer.SelectOneAsync(c => c.Email == customer.Email, ct) != null)
             {
                 ModelState.AddModelError("Email", "This email already exists");
             }
 
             if (ModelState.IsValid)
             {
-                if (await _repo.AddAsync(customer, ct))
+                _uow.customer.Add(customer);
+                if (await _uow.CommitChangesAsync(ct))
                 {
                     TempData["SuccessData"] = "Customer Has Been Added Successfully";
                     return RedirectToAction("Index");
@@ -54,7 +53,7 @@ namespace FirstASP.Controllers
             if (id == null || id == 0)
                 return NotFound();
 
-            var customer = await _repo.FindByidAsync(id.Value, ct);
+            var customer = await _uow.customer.FindByidAsync(id.Value, ct);
             if (customer == null)
                 return NotFound();
 
@@ -65,14 +64,14 @@ namespace FirstASP.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Edit(ClsCustomer customer, CancellationToken ct)
         {
-            if (await _repo.SelectOneAsync(c => c.Email == customer.Email && c.Id != customer.Id, ct) != null)
+            if (await _uow.customer.SelectOneAsync(c => c.Email == customer.Email && c.Id != customer.Id, ct) != null)
             {
                 ModelState.AddModelError("Email", "This email already exists");
             }
 
             if (ModelState.IsValid)
             {
-                var existingCustomer = await _repo.FindByidAsync(customer.Id, ct);
+                var existingCustomer = await _uow.customer.FindByidAsync(customer.Id, ct);
                 if (existingCustomer == null)
                     return NotFound();
 
@@ -80,7 +79,8 @@ namespace FirstASP.Controllers
                 existingCustomer.Email = customer.Email;
                 existingCustomer.age = customer.age;
 
-                if (await _repo.UpdateAsync(existingCustomer, ct))
+                _uow.customer.Update(existingCustomer);
+                if (await _uow.CommitChangesAsync(ct))
                 {
                     TempData["SuccessData"] = "Customer Has Been Updated Successfully";
                     return RedirectToAction("Index");
@@ -97,7 +97,7 @@ namespace FirstASP.Controllers
             if (id == null || id == 0)
                 return NotFound();
 
-            var customer = await _repo.FindByidAsync(id.Value, ct);
+            var customer = await _uow.customer.FindByidAsync(id.Value, ct);
             if (customer == null)
                 return NotFound();
 
@@ -108,11 +108,12 @@ namespace FirstASP.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> DeleteConfirmed(int id, CancellationToken ct)
         {
-            var customer = await _repo.FindByidAsync(id, ct);
+            var customer = await _uow.customer.FindByidAsync(id, ct);
             if (customer == null)
                 return NotFound();
 
-            if (await _repo.DeleteAsync(customer, ct))
+            _uow.customer.Delete(customer);
+            if (await _uow.CommitChangesAsync(ct))
             {
                 TempData["SuccessData"] = "Customer Has Been Deleted Successfully";
                 return RedirectToAction("Index");

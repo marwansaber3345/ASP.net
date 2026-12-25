@@ -10,9 +10,8 @@ builder.Services.AddControllersWithViews();
 builder.Services.AddDbContext<Dbcontextapp>(options => options.UseSqlServer(
     builder.Configuration.GetConnectionString("MyConnectionString")));
 
-builder.Services.AddScoped(typeof(IRepositories<>), typeof(MainRepositorie<>));
-
-
+//builder.Services.AddScoped(typeof(IRepositories<>), typeof(MainRepositorie<>));
+builder.Services.AddScoped<IUnitOfWorkcs, UnitOfwork>();
 
 var app = builder.Build();
 

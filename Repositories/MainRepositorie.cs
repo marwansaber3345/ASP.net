@@ -7,58 +7,26 @@ namespace FirstASP.Repositories
 {
     public class MainRepositorie<T> : IRepositories<T> where T : class
     {
-        private readonly ILogger<MainRepositorie<T>> _logger;
         protected readonly Dbcontextapp _db;
 
-        public MainRepositorie(Dbcontextapp context, ILogger<MainRepositorie<T>> logger)
+        public MainRepositorie(Dbcontextapp context)
         {
             _db = context;
-            _logger = logger;
         }
 
-        public async Task<bool> AddAsync(T item, CancellationToken ct = default)
+        public void Add(T item)
         {
-            try
-            {
-                await _db.Set<T>().AddAsync(item, ct);
-                await _db.SaveChangesAsync(ct);
-                return true;
-            }
-            catch (DbUpdateException ex)
-            {
-                _logger.LogError(ex, "Database error while adding {Entity}", typeof(T).Name);
-                return false;
-            }
+            _db.Set<T>().Add(item);
         }
 
-        public async Task<bool> UpdateAsync(T item, CancellationToken ct = default)
+        public void Update(T item)
         {
-            try
-            {
-                _db.Set<T>().Update(item);
-                await _db.SaveChangesAsync(ct);
-                return true;
-            }
-            catch (DbUpdateException ex)
-            {
-                _logger.LogError(ex, "Database error while updating {Entity}", typeof(T).Name);
-                return false;
-            }
+            _db.Set<T>().Update(item);
         }
 
-        public async Task<bool> DeleteAsync(T item, CancellationToken ct = default)
+        public void Delete(T item)
         {
-            try
-            {
-                _db.Set<T>().Remove(item);
-                await _db.SaveChangesAsync(ct);
-                return true;
-            }
-            catch (DbUpdateException ex)
-            {
-                _logger.LogError(ex, "Database error while deleting {Entity}", typeof(T).Name);
-                return false;
-            }
+            _db.Set<T>().Remove(item);
         }
 
         public IEnumerable<T> FindAll()
@@ -115,6 +83,5 @@ namespace FirstASP.Repositories
         {
             return await _db.Set<T>().CountAsync(match, ct);
         }
-        
     }
 }

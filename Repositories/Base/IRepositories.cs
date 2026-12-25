@@ -18,8 +18,8 @@ namespace FirstASP.Repositories.Base
 
         Task<int> CountAsync(Expression<Func<T, bool>> match, CancellationToken ct = default);
 
-        Task<bool> AddAsync(T item, CancellationToken ct = default);
-        Task<bool> UpdateAsync(T item, CancellationToken ct = default);
-        Task<bool> DeleteAsync(T item, CancellationToken ct = default);
+        void Add(T item);
+        void Update(T item);
+        void Delete(T item);
     }
 }
