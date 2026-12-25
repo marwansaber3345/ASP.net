@@ -9,7 +9,6 @@ namespace FirstASP.Controllers
     {
         private readonly IRepositories<item> _itemRepo;
         private readonly IRepositories<ClsCategory> _categoryRepo;
-        private readonly ILogger<ItemController> _logger;
 
         public ItemController(
             IRepositories<item> itemRepo,
@@ -18,7 +17,6 @@ namespace FirstASP.Controllers
         {
             _itemRepo = itemRepo;
             _categoryRepo = categoryRepo;
-            _logger = logger;
         }
 
         private async Task LoadCategoriesAsync(int? selectedId = null, CancellationToken ct = default)
@@ -47,6 +45,11 @@ namespace FirstASP.Controllers
             {
                 ModelState.AddModelError("Name", "This item already exists");
             }
+            if(item.Categoryid.HasValue && await _categoryRepo.FindByidAsync(item.Categoryid.Value, ct) == null)
+            {
+                ModelState.AddModelError(nameof(item.Categoryid), "This category does not exist");
+            }
+
 
             if (ModelState.IsValid)
             {
@@ -56,7 +59,6 @@ namespace FirstASP.Controllers
                     return RedirectToAction("Index");
                 }
 
-                _logger.LogError("Failed to add item {ItemName}", item.Name);
                 ModelState.AddModelError("", "Database error: couldn't add the item. Check your inputs or duplicates.");
             }
 
@@ -85,6 +87,10 @@ namespace FirstASP.Controllers
             {
                 ModelState.AddModelError("Name", "This item already exists");
             }
+            if (item.Categoryid.HasValue && await _categoryRepo.FindByidAsync(item.Categoryid.Value, ct) == null)
+            {
+                ModelState.AddModelError(nameof(item.Categoryid), "This category does not exist");
+            }
 
             if (ModelState.IsValid)
             {
@@ -102,7 +108,6 @@ namespace FirstASP.Controllers
                     return RedirectToAction("Index");
                 }
 
-                _logger.LogError("Failed to update item {ItemId}", item.Id);
                 ModelState.AddModelError("", "Database error: couldn't update the item. Check your inputs or duplicates.");
             }
 
@@ -137,7 +142,6 @@ namespace FirstASP.Controllers
                 return RedirectToAction("Index");
             }
 
-            _logger.LogError("Failed to delete item {ItemId}", id);
             ModelState.AddModelError("", "Database error: couldn't delete the item.");
             await LoadCategoriesAsync(item.Categoryid, ct);
             return View(item);

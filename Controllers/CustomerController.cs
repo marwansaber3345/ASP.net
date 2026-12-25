@@ -7,14 +7,12 @@ namespace FirstASP.Controllers
     public class CustomerController : Controller
     {
         private readonly IRepositories<ClsCustomer> _repo;
-        private readonly ILogger<CustomerController> _logger;
 
         public CustomerController(
             IRepositories<ClsCustomer> repo,
             ILogger<CustomerController> logger)
         {
             _repo = repo;
-            _logger = logger;
         }
 
         public async Task<IActionResult> Index(CancellationToken ct)
@@ -45,7 +43,6 @@ namespace FirstASP.Controllers
                     return RedirectToAction("Index");
                 }
 
-                _logger.LogError("Failed to add customer with email {Email}", customer.Email);
                 ModelState.AddModelError("", "Database error: couldn't add the customer. Check your inputs or duplicates.");
             }
 
@@ -89,7 +86,6 @@ namespace FirstASP.Controllers
                     return RedirectToAction("Index");
                 }
 
-                _logger.LogError("Failed to update customer {CustomerId}", customer.Id);
                 ModelState.AddModelError("", "Database error: couldn't update the customer. Check your inputs or duplicates.");
             }
 
@@ -122,7 +118,6 @@ namespace FirstASP.Controllers
                 return RedirectToAction("Index");
             }
 
-            _logger.LogError("Failed to delete customer {CustomerId}", id);
             ModelState.AddModelError("", "Database error: couldn't delete the customer. It may be linked to other records.");
             return View(customer);
         }

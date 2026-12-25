@@ -9,12 +9,10 @@ namespace FirstASP.Controllers
     {
         private readonly IRepositories<ClsCategory> _repo;
         private readonly IRepositories<item> _itemRepo;
-        private readonly ILogger<CategoryController> _logger;
         public CategoryController(IRepositories<ClsCategory> repo, IRepositories<item> itemRepo, ILogger<CategoryController> logger)
         {
             _repo = repo;
             _itemRepo = itemRepo;
-            _logger = logger;
         }
 
         public async Task<IActionResult> Index(CancellationToken ct)
@@ -42,9 +40,8 @@ namespace FirstASP.Controllers
                     TempData["SuccessData"] = "Category Has Been Added Successfully";
                     return RedirectToAction("Index");
                 }
-                _logger.LogError("Failed to add item {CategoryName}", category.Name);
 
-                ModelState.AddModelError("", "Database error: couldn't add the item. Check your inputs or duplicates.");
+                ModelState.AddModelError("", "Database error: couldn't add the category.");
             }
 
             return View(category);
@@ -83,8 +80,7 @@ namespace FirstASP.Controllers
                     TempData["SuccessData"] = "Category Has Been Updated Successfully";
                     return RedirectToAction("Index");
                 }
-                _logger.LogError("Faild to update Category {Category id}", category.id);
-                ModelState.AddModelError("", "Can't Update now Try again later");
+                ModelState.AddModelError("", "Database error: couldn't update the category.");
             }
             return View(category);
         }
@@ -125,7 +121,6 @@ namespace FirstASP.Controllers
             }
 
         
-            _logger.LogError("Failed to delete item {id}", id);
             ModelState.AddModelError("", "Database error: couldn't delete the item.");
             return View(category);
 
